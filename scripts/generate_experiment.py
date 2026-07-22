@@ -9,7 +9,8 @@ Ground truth baked in (seed=7):
   - Net effect on revenue-per-visitor (the metric that pays the bills) is ~flat.
 
 This is the classic trap: the primary metric moves and looks like a win, while
-the guardrail (AOV) quietly eats it. The analysis exists to catch that.
+the business guardrail (RPV) does not show a significant lift. AOV among
+converters is an exploratory diagnostic for the simulated mechanism.
 """
 import numpy as np
 import pandas as pd

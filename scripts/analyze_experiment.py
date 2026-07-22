@@ -72,7 +72,7 @@ aov_v = v[v.converted == 1].revenue.mean()
 t2, p_aov = stats.ttest_ind(v[v.converted == 1].revenue, c[c.converted == 1].revenue, equal_var=False)
 print(f"control AOV : ${aov_c:.2f}")
 print(f"variant AOV : ${aov_v:.2f}   ({(aov_v-aov_c)/aov_c*100:+.1f}%)   p = {p_aov:.4f}")
-print("→ one-click checkout lifted conversion but cut order value; the two cancel.")
+print("→ Exploratory diagnostic: converter AOV is lower in the simulated variant.")
 
 # ---------- POWER ----------
 section("POWER CHECK — was the test adequately powered?")
@@ -81,16 +81,18 @@ power = NormalIndPower().power(effect_size=eff, nobs1=nc, alpha=ALPHA, ratio=1.0
 n_needed = NormalIndPower().solve_power(effect_size=eff, alpha=ALPHA, power=0.8, ratio=1.0)
 print(f"design MDE = +1.2pp   achieved power = {power:.2f}   "
       f"(n/arm for 80% power = {n_needed:,.0f}; we ran {nc:,})")
+rpv_mde=(stats.norm.ppf(1-ALPHA/2)+stats.norm.ppf(0.8))*se_rpv
+print(f"RPV sensitivity (approx. 80% power) = ${rpv_mde:.3f} "
+      f"({rpv_mde/rpv_c*100:.1f}% of control RPV); no equivalence margin was prespecified")
 
 # ---------- DECISION ----------
 section("DECISION")
 print("Ship?  NO — not on the current design.")
 print("• Conversion lift is real and significant.")
 print("• But revenue per visitor — the metric tied to the business — is NOT")
-print("  statistically distinguishable from zero, because the one-click flow")
-print("  drops AOV by ~10%. The win on the primary metric is cancelled by the")
-print("  guardrail. Iterate to keep the cart-review upsell in the one-click")
-print("  path, then re-test against RPV as the primary metric.")
+print("  a statistically significant improvement. This does not prove a true zero")
+print("  or equivalence. Lower converter AOV is an exploratory diagnostic of the")
+print("  simulated mechanism. Iterate, then re-test against RPV as the primary metric.")
 
 # ---------- CHARTS ----------
 def bar_ci(ax, labels, vals, errs, title, ylab, fmt):
